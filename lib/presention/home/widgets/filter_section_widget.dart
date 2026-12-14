@@ -279,12 +279,14 @@ class _FilterSectionWidgetState extends State<FilterSectionWidget> {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  provider.isBengali ? 'শুধু Covered গাড়ি দেখান' : 'Show Covered only',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: provider.isCoveredFilter ? AppColors.primary : AppColors.textDark,
+                                Flexible(
+                                  child: Text(
+                                    provider.isBengali ? 'শুধু Covered গাড়ি দেখান' : 'Show Covered only',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: provider.isCoveredFilter ? AppColors.primary : AppColors.textDark,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -370,14 +372,16 @@ class _FilterSectionWidgetState extends State<FilterSectionWidget> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              provider.isBengali
-                                  ? 'এয়ার অ্যাম্বুলেন্স লাগলে টিক দিন (Need Air Ambulance?)'
-                                  : 'Need Air Ambulance?',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: provider.isAirAmbulanceFilter ? AppColors.primary : AppColors.textDark,
+                            Flexible(
+                              child: Text(
+                                provider.isBengali
+                                    ? 'এয়ার অ্যাম্বুলেন্স লাগলে টিক দিন (Need Air Ambulance?)'
+                                    : 'Need Air Ambulance?',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: provider.isAirAmbulanceFilter ? AppColors.primary : AppColors.textDark,
+                                ),
                               ),
                             ),
                           ],
@@ -418,14 +422,16 @@ class _FilterSectionWidgetState extends State<FilterSectionWidget> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              provider.isBengali
-                                  ? 'শুধু উইথআউট ড্রাইভার রেন্ট বা সেলফ ড্রাইভিং দেখান (Self-Driving only)'
-                                  : 'Rent without driver / Self-Driving only',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: provider.isSelfDrivingFilter ? AppColors.primary : AppColors.textDark,
+                            Flexible(
+                              child: Text(
+                                provider.isBengali
+                                    ? 'শুধু উইথআউট ড্রাইভার রেন্ট বা সেলফ ড্রাইভিং দেখান (Self-Driving only)'
+                                    : 'Rent without driver / Self-Driving only',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: provider.isSelfDrivingFilter ? AppColors.primary : AppColors.textDark,
+                                ),
                               ),
                             ),
                           ],

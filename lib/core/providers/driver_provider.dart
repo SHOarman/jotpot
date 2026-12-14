@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart' show Firebase;
 import 'package:flutter/material.dart';
@@ -31,6 +31,33 @@ class DriverProvider extends ChangeNotifier {
   String? _selectedUpazila;
   String? _selectedUnion;
   String? _selectedWard;
+
+  static const int _homePageSize = 50;
+  int _visibleDriverCount = _homePageSize;
+  int get visibleDriverCount => _visibleDriverCount;
+
+  bool get hasActiveFilterOrSearch =>
+      _searchQuery.trim().isNotEmpty ||
+      _selectedVehicleType != null ||
+      _selectedDivision != null ||
+      _selectedDistrict != null ||
+      _selectedUpazila != null ||
+      _selectedUnion != null ||
+      _selectedWard != null ||
+      _isCoveredFilter ||
+      _vehicleLengthFilter.trim().isNotEmpty ||
+      _isAirAmbulanceFilter ||
+      _isSelfDrivingFilter;
+
+  List<DriverModel> driversToShow(List<DriverModel> allFiltered) {
+    if (hasActiveFilterOrSearch) return allFiltered;
+    return allFiltered.take(_visibleDriverCount).toList();
+  }
+
+  void showMoreDrivers() {
+    _visibleDriverCount += _homePageSize;
+    notifyListeners();
+  }
 
   // Extra Feature Filters (Covered, Length, Air Ambulance, Self Driving)
   bool _isCoveredFilter = false;
@@ -91,7 +118,26 @@ class DriverProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    // Driver records load in pages on demand.
+    // 1. Listen to Real-time Firestore Active Drivers (load full dataset for accurate search/filter)
+    _driverSubscription = FirebaseService.streamActiveDrivers().listen(
+      (firestoreDrivers) {
+        _drivers = firestoreDrivers;
+        _hasMoreDrivers = false;
+        _isLoading = false;
+        _hasError = false;
+        _errorMessage = null;
+        notifyListeners();
+      },
+      onError: (err) {
+        debugPrint('Firestore drivers sync error: ${err.runtimeType}');
+        _isLoading = false;
+        _hasError = _drivers.isEmpty;
+        _errorMessage = _isBengali
+            ? 'তথ্য লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
+            : 'Failed to load data. Please try again.';
+        notifyListeners();
+      },
+    );
 
     // 2. Listen to Real-time Settings (settings/global)
     _settingsSubscription = FirebaseService.listenGlobalSettings().listen(
@@ -184,11 +230,12 @@ class DriverProvider extends ChangeNotifier {
         _vehicleTypeModels = vtList.map((m) => VehicleTypeModel.fromMap(m)).toList();
       }
 
-      // C. Re-fetch active drivers
-      _drivers.clear();
-      _driverCursor = null;
-      _hasMoreDrivers = true;
-      await loadMoreDrivers();
+      // C. Re-fetch all active drivers
+      final activeDrivers = await FirebaseService.fetchActiveDriversOnce();
+      if (activeDrivers.isNotEmpty) {
+        _drivers = activeDrivers;
+      }
+      _hasMoreDrivers = false;
 
       // D. Sync remote geo hierarchy
       await GeoService.syncWithRemoteServer();
@@ -802,21 +849,19 @@ class DriverProvider extends ChangeNotifier {
     return list;
   }
 
-  /// Load drivers (empty until Firestore emits real data)
+  /// Load cached drivers while Firestore real-time stream initializes
   Future<void> loadDrivers() async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      _drivers = HiveService.getAllDrivers().take(FirebaseService.driverPageSize).toList();
+      _drivers = HiveService.getAllDrivers();
     } catch (e) {
       debugPrint('Error loading drivers: $e');
-    }
-
-    try {
-      await loadMoreDrivers();
     } finally {
-      _isLoading = false;
+      if (Firebase.apps.isEmpty || _drivers.isNotEmpty) {
+        _isLoading = false;
+      }
       notifyListeners();
     }
   }
@@ -1012,6 +1057,7 @@ class DriverProvider extends ChangeNotifier {
 
   void resetFilters() {
     _unionSubscription?.cancel();
+    _visibleDriverCount = _homePageSize;
     _searchQuery = '';
     _selectedVehicleType = null;
     _selectedDivision = null;

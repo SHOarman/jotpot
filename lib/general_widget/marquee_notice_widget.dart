@@ -91,33 +91,37 @@ class _MarqueeNoticeWidgetState extends State<MarqueeNoticeWidget>
 
           // Continuous Marquee Notice Text
           Expanded(
-            child: ClipRect(
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = constraints.maxWidth;
-                      final dx = (1.0 - _controller.value) * (width + 350) - 350;
-                      return Transform.translate(
-                        offset: Offset(dx, 0),
-                        child: OverflowBox(
-                          minWidth: 0.0,
-                          maxWidth: double.infinity,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            widget.text,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
+            child: RepaintBoundary(
+              child: ClipRect(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    return AnimatedBuilder(
+                      animation: _controller,
+                      child: OverflowBox(
+                        minWidth: 0.0,
+                        maxWidth: double.infinity,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          widget.text,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
-                      );
-                    },
-                  );
-                },
+                      ),
+                      builder: (context, child) {
+                        final dx =
+                            (1.0 - _controller.value) * (width + 350) - 350;
+                        return Transform.translate(
+                          offset: Offset(dx, 0),
+                          child: child,
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ),
